@@ -3,7 +3,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:spotify/common/appbar/app_bar.dart';
 import 'package:spotify/common/widgets/button/basic_app_button.dart';
 import 'package:spotify/core/configs/assets/app_vectors.dart';
+import 'package:spotify/data/models/auth/sigin_user_req.dart';
+import 'package:spotify/domain/usecases/auth/sign_in_usercase.dart';
+
 import 'package:spotify/presentation/auth/pages/signup.dart';
+import 'package:spotify/presentation/home/pages/home.dart';
+import 'package:spotify/service_locator.dart';
 
 class SigninPage extends StatelessWidget {
   SigninPage({super.key});
@@ -29,7 +34,32 @@ class SigninPage extends StatelessWidget {
             const SizedBox(height: 20),
             _passwordField(context),
             const SizedBox(height: 20),
-            BasicAppButton(onPressed: () async {}, title: 'Sign In'),
+            BasicAppButton(
+              onPressed: () async {
+                var result = await sl.call<SignInUsecase>().call(
+                  params: SiginUserReq(
+                    email: _email.text.toString(),
+                    password: _password.text.toString(),
+                  ),
+                );
+                result.fold(
+                  (l) {
+                    var snackBar = SnackBar(content: Text(l.toString()));
+                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                  },
+                  (r) {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (BuildContext context) => const HomePage(),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                );
+              },
+              title: 'Sign In',
+            ),
           ],
         ),
       ),
