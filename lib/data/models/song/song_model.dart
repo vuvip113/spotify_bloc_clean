@@ -18,7 +18,7 @@ class SongModel extends SongEntity {
   SongModel copyWith({
     String? title,
     String? artist,
-    num? duration,
+    String? duration,
     Timestamp? releaseDate,
     bool? isFavor,
     String? songId,
@@ -48,7 +48,7 @@ class SongModel extends SongEntity {
     return SongModel(
       title: map['title'] as String,
       artist: map['artist'] as String,
-      duration: map['duration'] as num,
+      duration: map['duration'] as String,
       releaseDate: Timestamp.fromMillisecondsSinceEpoch(
         (map['releaseDate'] as Timestamp).millisecondsSinceEpoch,
       ),

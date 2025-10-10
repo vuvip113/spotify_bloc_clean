@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:spotify/core/errors/failures.dart';
 import 'package:spotify/data/models/song/song_model.dart';
+import 'package:spotify/domain/entities/song/song.dart';
 import 'package:spotify/domain/usecases/song/is_favor.dart';
 import 'package:spotify/service_locator.dart';
 
@@ -12,9 +17,22 @@ abstract class SongDataSource {
   Future<Either> addOrRemoveFavor(String songId);
   Future<bool> isFavor(String songId);
   Future<Either> getFavors();
+  Future<Either<Failure, SongEntity>> uploadSong({
+    required String title,
+    required String artist,
+    required String duration,
+    required DateTime releaseDate,
+    required String songPath,
+    required String coverPath,
+  });
 }
 
 class SongDataSourceImpl implements SongDataSource {
+  final FirebaseStorage storage;
+  final FirebaseFirestore firestore;
+
+  SongDataSourceImpl({required this.storage, required this.firestore});
+
   @override
   Future<Either<String, List<SongModel>>> getSongs() async {
     try {
@@ -152,6 +170,49 @@ class SongDataSourceImpl implements SongDataSource {
       return Right(favoriteSongModels);
     } catch (e) {
       return Left(e);
+    }
+  }
+
+  @override
+  Future<Either<Failure, SongEntity>> uploadSong({
+    required String title,
+    required String artist,
+    required String duration,
+    required DateTime releaseDate,
+    required String songPath,
+    required String coverPath,
+  }) async {
+    try {
+      // Tạo tên file an toàn nhưng giữ khoảng trắng
+      String safeTitle = title.replaceAll(RegExp(r'[<>:"/\\|?*]'), '');
+      String safeArtist = artist.replaceAll(RegExp(r'[<>:"/\\|?*]'), '');
+
+      // Upload song
+      final songRef = storage.ref('songs/$safeTitle.mp3');
+      await songRef.putFile(File(songPath));
+
+      // Upload cover
+      final coverRef = storage.ref('covers/$safeArtist - $safeTitle.jpg');
+      await coverRef.putFile(File(coverPath));
+
+      // Lưu metadata vào Firestore
+      final docRef = firestore.collection('Songs').doc();
+      final songEntity = SongModel(
+        songId: docRef.id,
+        title: title,
+        artist: artist,
+        duration: duration,
+        releaseDate: Timestamp.fromDate(releaseDate),
+        isFavor: false,
+      );
+
+      await docRef.set(songEntity.toMap());
+
+      // Trả về Right(songEntity) nếu thành công
+      return Right(songEntity);
+    } catch (e) {
+      // Nếu lỗi xảy ra, trả về Left(Failure)
+      return Left(ServerFailure(message: e.toString(), statusCode: e));
     }
   }
 }

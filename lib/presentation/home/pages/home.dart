@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:spotify/common/appbar/app_bar.dart';
 import 'package:spotify/common/helpers/is_dark_mode.dart';
+import 'package:spotify/common/widgets/button/basic_app_button.dart';
 import 'package:spotify/core/configs/assets/app_images.dart';
 import 'package:spotify/core/configs/theme/app_colors.dart';
 import 'package:spotify/presentation/home/widgets/news_songs.dart';
 import 'package:spotify/presentation/home/widgets/play_list.dart';
 import 'package:spotify/presentation/profile/pages/profile.dart';
+import 'package:spotify/presentation/upload_song/pages/upload_song_page.dart';
 
 import '../../../core/configs/assets/app_vectors.dart';
 
@@ -67,6 +69,19 @@ class _HomePageState extends State<HomePage>
             ),
             const SizedBox(height: 40),
             const PlayList(),
+            BasicAppButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (BuildContext context) {
+                      return const UploadSongPage();
+                    },
+                  ),
+                );
+              },
+              title: 'Continue',
+            ),
           ],
         ),
       ),

@@ -23,6 +23,9 @@ dependencies:
   dartz: ^0.10.1
   cloud_firestore:
   just_audio: ^0.10.5
+  firebase_storage: ^13.0.2
+  equatable: ^2.0.7
+  file_picker: ^10.3.3
 
 dev_dependencies:
   flutter_test:

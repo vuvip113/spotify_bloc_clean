@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:spotify/data/repository/auth/auth_repo_impl.dart';
 import 'package:spotify/data/repository/song/song_repo_impl.dart';
@@ -13,12 +15,18 @@ import 'package:spotify/domain/usecases/song/get_favor_songs.dart';
 import 'package:spotify/domain/usecases/song/get_playlist.dart';
 import 'package:spotify/domain/usecases/song/is_favor.dart';
 import 'package:spotify/domain/usecases/song/song_usecase.dart';
+import 'package:spotify/domain/usecases/song/upload_song_use_case%20.dart';
 
 final sl = GetIt.instance;
 Future<void> init() async {
   // Data sources
   sl.registerLazySingleton<AuthDataSources>(() => AuthDataSourcesImpl());
-  sl.registerLazySingleton<SongDataSource>(() => SongDataSourceImpl());
+  sl.registerLazySingleton<SongDataSource>(
+    () => SongDataSourceImpl(
+      storage: FirebaseStorage.instance,
+      firestore: FirebaseFirestore.instance,
+    ),
+  );
 
   // Repository
   sl.registerLazySingleton<AuthRepo>(() => AuthRepoImpl());
@@ -48,5 +56,8 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<GetFavorSongs>(
     () => GetFavorSongs(songRepository: sl<SongRepository>()),
+  );
+  sl.registerLazySingleton<UploadSongUseCase>(
+    () => UploadSongUseCase(sl<SongRepository>()),
   );
 }
