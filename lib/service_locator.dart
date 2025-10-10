@@ -5,9 +5,11 @@ import 'package:spotify/data/sources/auth/auth_data_sources.dart';
 import 'package:spotify/data/sources/song/song_data_source.dart';
 import 'package:spotify/domain/repository/auth/auth_repo.dart';
 import 'package:spotify/domain/repository/song/song_repo.dart';
+import 'package:spotify/domain/usecases/auth/get_user.dart';
 import 'package:spotify/domain/usecases/auth/sign_in_usercase.dart';
 import 'package:spotify/domain/usecases/auth/sign_up_usecase.dart';
 import 'package:spotify/domain/usecases/song/add_or_remove_favor.dart';
+import 'package:spotify/domain/usecases/song/get_favor_songs.dart';
 import 'package:spotify/domain/usecases/song/get_playlist.dart';
 import 'package:spotify/domain/usecases/song/is_favor.dart';
 import 'package:spotify/domain/usecases/song/song_usecase.dart';
@@ -28,6 +30,7 @@ Future<void> init() async {
   // Usecases
   sl.registerLazySingleton<SignUpUsecase>(() => SignUpUsecase());
   sl.registerLazySingleton<SignInUsecase>(() => SignInUsecase());
+  sl.registerLazySingleton<GetUserUseCase>(() => GetUserUseCase());
 
   sl.registerLazySingleton<SongUsecase>(
     () => SongUsecase(songRepository: sl<SongRepository>()),
@@ -42,5 +45,8 @@ Future<void> init() async {
   // IsFavor
   sl.registerLazySingleton<IsFavor>(
     () => IsFavor(songRepository: sl<SongRepository>()),
+  );
+  sl.registerLazySingleton<GetFavorSongs>(
+    () => GetFavorSongs(songRepository: sl<SongRepository>()),
   );
 }

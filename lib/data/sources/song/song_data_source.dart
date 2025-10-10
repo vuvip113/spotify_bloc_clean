@@ -11,6 +11,7 @@ abstract class SongDataSource {
   Future<Either<String, List<SongModel>>> getPlaylist();
   Future<Either> addOrRemoveFavor(String songId);
   Future<bool> isFavor(String songId);
+  Future<Either> getFavors();
 }
 
 class SongDataSourceImpl implements SongDataSource {
@@ -123,6 +124,34 @@ class SongDataSourceImpl implements SongDataSource {
       }
     } catch (e) {
       return false;
+    }
+  }
+
+  @override
+  Future<Either> getFavors() async {
+    try {
+      final FirebaseFirestore firestore = FirebaseFirestore.instance;
+      final FirebaseAuth auth = FirebaseAuth.instance;
+      var user = auth.currentUser;
+      String uid = user!.uid;
+      List<SongModel> favoriteSongModels = [];
+
+      QuerySnapshot favoriteSongs = await firestore
+          .collection('Users')
+          .doc(uid)
+          .collection('Favorites')
+          .get();
+
+      for (var doc in favoriteSongs.docs) {
+        String songId = doc['songId'];
+        var song = await firestore.collection('Songs').doc(songId).get();
+        SongModel songModel = SongModel.fromMap(song.data()!);
+        favoriteSongModels.add(songModel);
+      }
+
+      return Right(favoriteSongModels);
+    } catch (e) {
+      return Left(e);
     }
   }
 }

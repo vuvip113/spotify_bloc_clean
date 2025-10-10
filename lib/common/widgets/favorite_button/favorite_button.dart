@@ -3,26 +3,43 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:spotify/common/bloc/favorite_cubit.dart';
 import 'package:spotify/domain/entities/song/song.dart';
 
-class FavoriteButton extends StatelessWidget {
+class FavoriteButton extends StatefulWidget {
   final SongEntity songEntity;
   final VoidCallback? function;
-  const FavoriteButton({required this.songEntity, this.function, super.key});
+  final bool initialFavor;
+  const FavoriteButton({
+    required this.songEntity,
+    this.function,
+    super.key,
+    this.initialFavor = false,
+  });
+
+  @override
+  State<FavoriteButton> createState() => _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends State<FavoriteButton> {
+  late bool isFavor;
+  @override
+  void initState() {
+    super.initState();
+    // 🔹 Chỉ gọi 1 lần khi widget được khởi tạo
+    context.read<FavoriteCubit>().loadFavorite(widget.songEntity.songId);
+    isFavor = widget.initialFavor;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final favoriteCubit = context.read<FavoriteCubit>();
-
-    // Khi widget được build, đảm bảo trạng thái được load sẵn
-    favoriteCubit.loadFavorite(songEntity.songId);
-
     return BlocBuilder<FavoriteCubit, Map<String, bool>>(
       builder: (context, state) {
-        final isFavor = favoriteCubit.isFavorite(songEntity.songId);
+        final isFavor = state[widget.songEntity.songId] ?? false;
 
         return IconButton(
           onPressed: () {
-            favoriteCubit.toggleFavorite(songEntity.songId);
-            if (function != null) function!();
+            context.read<FavoriteCubit>().toggleFavorite(
+              widget.songEntity.songId,
+            );
+            widget.function?.call();
           },
           icon: Icon(
             isFavor ? Icons.favorite : Icons.favorite_border_outlined,

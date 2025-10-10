@@ -5,4 +5,5 @@ import 'package:spotify/data/models/auth/user_model.dart';
 abstract class AuthRepo {
   Future<Either> signIn(SiginUserReq userModel);
   Future<Either> signUp(UserModel userModel);
+  Future<Either> getUser();
 }

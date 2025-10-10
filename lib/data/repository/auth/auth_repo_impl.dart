@@ -15,4 +15,9 @@ class AuthRepoImpl extends AuthRepo {
   Future<Either> signUp(UserModel userModel) async {
     return await sl<AuthDataSources>().signUp(userModel);
   }
+
+  @override
+  Future<Either> getUser() {
+    return sl<AuthDataSources>().getUser();
+  }
 }

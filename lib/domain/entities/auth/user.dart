@@ -1,7 +1,7 @@
 class User {
-  final String? id;
   final String? name;
   final String? email;
+  final String? imageURL;
 
-  User(this.id, this.name, this.email);
+  User(this.name, this.email, this.imageURL);
 }

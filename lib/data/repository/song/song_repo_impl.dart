@@ -14,17 +14,22 @@ class SongRepoImpl extends SongRepository {
   }
 
   @override
-  Future<Either<String, List<SongModel>>> getPlaylist() {
-    return songDataSource.getPlaylist();
+  Future<Either<String, List<SongModel>>> getPlaylist() async {
+    return await songDataSource.getPlaylist();
   }
 
   @override
-  Future<Either> addOrRemoveFavor(String songId) {
-    return songDataSource.addOrRemoveFavor(songId);
+  Future<Either> addOrRemoveFavor(String songId) async {
+    return await songDataSource.addOrRemoveFavor(songId);
   }
 
   @override
-  Future<bool> isFavor(String songId) {
-    return songDataSource.isFavor(songId);
+  Future<bool> isFavor(String songId) async {
+    return await songDataSource.isFavor(songId);
+  }
+
+  @override
+  Future<Either> getFavors() async {
+    return await songDataSource.getFavors();
   }
 }

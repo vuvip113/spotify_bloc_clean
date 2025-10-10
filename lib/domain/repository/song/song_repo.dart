@@ -5,4 +5,5 @@ abstract class SongRepository {
   Future<Either> getPlaylist();
   Future<Either> addOrRemoveFavor(String songId);
   Future<bool> isFavor(String songId);
+  Future<Either> getFavors();
 }
